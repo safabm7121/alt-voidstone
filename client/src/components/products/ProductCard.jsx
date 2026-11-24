@@ -10,7 +10,7 @@ import { FiEdit, FiTrash2, FiPlus, FiX, FiLink } from 'react-icons/fi';
 
 const ProductCard = ({ product, onDelete, onUpdate }) => {
   const { addToCart } = useCart();
-  const { user, isAuthenticated } = useAuth();
+  const { user } = useAuth();
   const [editOpen, setEditOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState(false);
@@ -110,22 +110,17 @@ const ProductCard = ({ product, onDelete, onUpdate }) => {
     }
   };
 
+  // ✅ GUEST CHECKOUT: no auth gate
   const handleAdd = () => {
-    if (!isAuthenticated) { toast.error('Please login first'); return; }
     addToCart(product);
   };
 
-  // Parallax animation variants
   const parallaxVariants = {
     initial: { scale: 1, y: 0 },
     hover: {
       scale: 1.02,
       y: -8,
-      transition: {
-        type: "spring",
-        stiffness: 300,
-        damping: 20
-      }
+      transition: { type: "spring", stiffness: 300, damping: 20 }
     }
   };
 
@@ -133,10 +128,7 @@ const ProductCard = ({ product, onDelete, onUpdate }) => {
     initial: { scale: 1 },
     hover: {
       scale: 1.1,
-      transition: {
-        duration: 0.4,
-        ease: "easeOut"
-      }
+      transition: { duration: 0.4, ease: "easeOut" }
     }
   };
 
@@ -189,7 +181,7 @@ const ProductCard = ({ product, onDelete, onUpdate }) => {
         </div>
       </motion.div>
 
-      {/* Edit Modal */}
+      {/* Edit Modal — unchanged from your version */}
       <AnimatePresence>
         {editOpen && (
           <motion.div
@@ -308,7 +300,7 @@ const ProductCard = ({ product, onDelete, onUpdate }) => {
         )}
       </AnimatePresence>
 
-      {/* Delete Confirmation */}
+      {/* Delete Confirmation — unchanged */}
       <AnimatePresence>
         {deleteConfirm && (
           <motion.div

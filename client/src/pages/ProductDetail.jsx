@@ -95,7 +95,6 @@ function ImageStack({ images, productName, onImageChange, externalIndex }) {
     }
   }, [stack, onImageChange]);
 
-  // Check if mobile
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
 
   return (
@@ -111,7 +110,6 @@ function ImageStack({ images, productName, onImageChange, externalIndex }) {
       {stack.map((card, index) => {
         const isTop = index === stack.length - 1;
         const randomRotate = parseFloat(card.rotation);
-        // Mobile: reduce scale offset and rotation to keep cards centered
         const scaleOffset = isMobile ? 0.03 : 0.06;
         const rotationOffset = isMobile ? 2 : 4;
         const transformOriginX = isMobile ? '50%' : '90%';
@@ -220,11 +218,12 @@ const ProductDetail = () => {
     );
   }
 
+  // ✅ GUEST CHECKOUT: no auth gate — anyone can add to cart
   const handleAdd = () => {
-    if (!isAuthenticated) { navigate('/login'); return; }
     addToCart({ ...product, quantity: qty });
   };
 
+  // Wishlist stays account-only (server requires auth)
   const toggleWishlist = async () => {
     if (!isAuthenticated) { navigate('/login'); return; }
     try {
@@ -299,7 +298,7 @@ const ProductDetail = () => {
         </motion.nav>
 
         <div className="flex flex-col lg:flex-row gap-12 lg:gap-20">
-          <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 }} className="lg:w-[55%]" onMouseEnter={() => setIsHovering(true)} onMouseLeave={() => setIsHovering(false)}>
+          <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 }} className="lg:w-[55%]">
             <div className="relative w-full h-[60vh] lg:h-[75vh]">
               <ImageStack images={images} productName={product.name} onImageChange={setCurrentImage} externalIndex={thumbnailIndex} />
               <div className="absolute bottom-4 right-4 bg-black/80 border border-gray-800 px-3 py-1.5 text-xs font-mono text-gray-400 z-30 pointer-events-none">{currentImage + 1} / {images.length}</div>
@@ -378,7 +377,7 @@ const ProductDetail = () => {
               <p className="text-xs font-mono text-gray-600">SKU: #{product._id?.slice(-8).toUpperCase()}</p>
               {!isAuthenticated && (
                 <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.8 }} className="text-center text-sm text-gray-500 mt-6 font-mono">
-                  <Link to="/login" className="text-[#ff6b35] hover:underline">SIGN IN</Link> TO ADD ITEMS TO YOUR CART
+                  NO ACCOUNT NEEDED — <span className="text-[#ff6b35]">CHECKOUT AS GUEST</span>
                 </motion.p>
               )}
               {isAdmin && (
@@ -393,7 +392,7 @@ const ProductDetail = () => {
             <h2 className="text-2xl lg:text-3xl font-black uppercase tracking-tighter mb-8">YOU MAY ALSO LIKE</h2>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
               {relatedProducts.map((relProduct, index) => (
-                <Link to={`/products/${relProduct._id}`} key={relProduct._id} onMouseEnter={() => setIsHovering(true)} onMouseLeave={() => setIsHovering(false)}>
+                <Link to={`/products/${relProduct._id}`} key={relProduct._id}>
                   <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.2 + (index * 0.1) }} className="group">
                     <div className="relative overflow-hidden border border-gray-800 mb-3 bg-[#111]" style={{ aspectRatio: '3/4' }}>
                       <motion.img src={relProduct.images?.[0] || 'https://via.placeholder.com/300'} alt={relProduct.name} className="w-full h-full object-cover" whileHover={{ scale: 1.05 }} transition={{ duration: 0.6, ease: [0.6, -0.05, 0.01, 0.99] }} />
