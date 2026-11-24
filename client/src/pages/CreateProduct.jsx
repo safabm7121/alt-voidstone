@@ -91,6 +91,24 @@ const CreateProduct = () => {
   };
 
   const removeImage = (index) => setImages(prev => prev.filter((_, i) => i !== index));
+
+  // ✅ Reorder: move image from one position to another
+  const moveImage = (fromIndex, toIndex) => {
+    if (
+      isNaN(toIndex) ||
+      toIndex < 0 ||
+      toIndex >= images.length ||
+      toIndex === fromIndex
+    ) return;
+
+    setImages(prev => {
+      const next = [...prev];
+      const [moved] = next.splice(fromIndex, 1);
+      next.splice(toIndex, 0, moved);
+      return next;
+    });
+  };
+
   const addTag = (e) => {
     if (e.key === 'Enter' && tagInput.trim()) {
       e.preventDefault();
@@ -249,17 +267,41 @@ const CreateProduct = () => {
                 </div>
               </div>
 
+              {/* ✅ Image preview with numbered reorder */}
               {images.length > 0 && (
-                <div className="mt-4 grid grid-cols-4 gap-2">
-                  {images.map((img, i) => (
-                    <div key={i} className="relative group border border-gray-800">
-                      <img src={img} alt="" className="w-full h-24 object-cover" />
-                      <button type="button" onClick={() => removeImage(i)}
-                        className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition">
-                        <FiTrash2 size={14} />
-                      </button>
-                    </div>
-                  ))}
+                <div className="mt-4">
+                  <p className="text-xs font-mono text-gray-500 mb-2">
+                    Change the number to reorder — <span className="text-[#ff6b35]">1 = cover image</span>
+                  </p>
+                  <div className="grid grid-cols-4 gap-2">
+                    {images.map((img, i) => (
+                      <div key={i} className="relative group border border-gray-800">
+                        <img src={img} alt="" className="w-full h-24 object-cover" />
+
+                        {/* Position number input */}
+                        <input
+                          type="number"
+                          min={1}
+                          max={images.length}
+                          value={i + 1}
+                          onChange={(e) => moveImage(i, parseInt(e.target.value) - 1)}
+                          className="absolute bottom-1 left-1 w-10 h-7 text-center text-xs font-mono bg-black/80 border border-gray-700 text-white focus:border-[#ff6b35] focus:outline-none rounded"
+                          title="Position (1 = cover image)"
+                        />
+
+                        {i === 0 && (
+                          <span className="absolute top-1 left-1 text-[10px] font-mono bg-[#ff6b35] text-black px-1 rounded">
+                            COVER
+                          </span>
+                        )}
+
+                        <button type="button" onClick={() => removeImage(i)}
+                          className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition">
+                          <FiTrash2 size={14} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
