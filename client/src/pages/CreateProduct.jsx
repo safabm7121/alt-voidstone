@@ -1,5 +1,5 @@
-import { useState, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useCallback, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { toast } from 'react-hot-toast';
@@ -16,7 +16,12 @@ const subCategoriesByGender = {
 const CreateProduct = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const editId = searchParams.get('id');           // ✅ read ?id=
+  const isEditMode = Boolean(editId);
+
   const [loading, setLoading] = useState(false);
+  const [fetching, setFetching] = useState(isEditMode);
   const [error, setError] = useState('');
   const [images, setImages] = useState([]);
   const [imageLinks, setImageLinks] = useState('');
@@ -28,7 +33,38 @@ const CreateProduct = () => {
     name: '', description: '', price: '', designer: 'Voidstone Studio', stock_quantity: '0'
   });
 
-  if (!user || user.email !== 'voidstonestudio@gmail.com') return null;
+  // ✅ Load existing product when editing
+  useEffect(() => {
+    if (!editId) return;
+    setFetching(true);
+    api.get(`/products/${editId}`)
+      .then(res => {
+        const p = res.data.product;
+        setForm({
+          name: p.name || '',
+          description: p.description || '',
+          price: p.price?.toString() || '',
+          designer: p.designer || 'Voidstone Studio',
+          stock_quantity: p.stock_quantity?.toString() || '0'
+        });
+        setImages(p.images || []);
+        setTags(p.tags || []);
+        const parts = (p.category || '').split(' ');
+        const main = parts[0];
+        if (mainCategories.includes(main)) {
+          setMainCategory(main);
+          setSubCategory(parts.length > 1 ? parts.slice(1).join(' ') : '');
+        } else {
+          setMainCategory('Art');
+          setSubCategory('');
+        }
+      })
+      .catch(() => {
+        toast.error('Product not found');
+        navigate('/products');
+      })
+      .finally(() => setFetching(false));
+  }, [editId, navigate]);
 
   const onDrop = useCallback((acceptedFiles) => {
     acceptedFiles.forEach(file => {
@@ -84,33 +120,51 @@ const CreateProduct = () => {
     let category = mainCategory;
     if (mainCategory !== 'Art' && subCategory) category = `${mainCategory} ${subCategory}`;
 
+    const payload = {
+      ...form,
+      price: parseFloat(form.price),
+      stock_quantity: parseInt(form.stock_quantity) || 0,
+      category,
+      images,
+      tags
+    };
+
     try {
-      await api.post('/products', {
-        ...form,
-        price: parseFloat(form.price),
-        stock_quantity: parseInt(form.stock_quantity) || 0,
-        category,
-        images,
-        tags
-      });
-      toast.success('Product created!');
+      if (isEditMode) {
+        await api.put(`/products/${editId}`, payload);   // ✅ update
+        toast.success('Product updated!');
+      } else {
+        await api.post('/products', payload);            // ✅ create
+        toast.success('Product created!');
+      }
       navigate('/products');
     } catch (err) {
-      setError(err.response?.data?.error || 'Failed to create product');
+      setError(err.response?.data?.error || (isEditMode ? 'Failed to update product' : 'Failed to create product'));
     } finally {
       setLoading(false);
     }
   };
+
+  if (!user || user.email !== 'voidstonestudio@gmail.com') return null;
+  if (fetching) {
+    return (
+      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center">
+        <div className="w-10 h-10 border border-[#ff6b35] border-t-transparent animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] py-12 relative">
       <div className="fixed inset-0 opacity-[0.02] pointer-events-none z-10"
         style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 200 200\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.7\' numOctaves=\'3\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23n)\' opacity=\'1\'/%3E%3C/svg%3E")' }}
       />
-      
+
       <div className="max-w-3xl mx-auto px-4 relative z-20">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-4xl font-black uppercase tracking-tighter text-white mb-8">Create New Product</h1>
+          <h1 className="text-4xl font-black uppercase tracking-tighter text-white mb-8">
+            {isEditMode ? 'Edit Product' : 'Create New Product'}
+          </h1>
 
           {error && (
             <div className="border border-red-500/30 text-red-400 p-4 mb-6 font-mono text-sm bg-red-500/5">{error}</div>
@@ -232,7 +286,7 @@ const CreateProduct = () => {
               </button>
               <button type="submit" disabled={loading}
                 className="flex-1 bg-[#ff6b35] text-black py-3 font-black uppercase tracking-wider border-2 border-[#ff6b35] hover:bg-transparent hover:text-[#ff6b35] transition disabled:opacity-50">
-                {loading ? 'Creating...' : 'Create Product'}
+                {loading ? (isEditMode ? 'Saving...' : 'Creating...') : (isEditMode ? 'Save Changes' : 'Create Product')}
               </button>
             </div>
           </form>
