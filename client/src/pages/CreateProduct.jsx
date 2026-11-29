@@ -17,7 +17,7 @@ const CreateProduct = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const editId = searchParams.get('id');           // ✅ read ?id=
+  const editId = searchParams.get('id');        
   const isEditMode = Boolean(editId);
 
   const [loading, setLoading] = useState(false);
@@ -149,10 +149,10 @@ const CreateProduct = () => {
 
     try {
       if (isEditMode) {
-        await api.put(`/products/${editId}`, payload);   // ✅ update
+        await api.put(`/products/${editId}`, payload);   
         toast.success('Product updated!');
       } else {
-        await api.post('/products', payload);            // ✅ create
+        await api.post('/products', payload);          
         toast.success('Product created!');
       }
       navigate('/products');
