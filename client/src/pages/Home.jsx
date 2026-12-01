@@ -301,14 +301,14 @@ useEffect(() => {
           <h2 className="text-4xl md:text-5xl font-black uppercase tracking-tighter text-white mb-4">Featured Pieces</h2>
           <p className="text-gray-400 font-mono text-sm">Rotating showcase of our collection</p>
         </motion.div>
-        {products.length > 0 ? (
-          <Carousel3D products={products} imageWidth={200} imageHeight={280} rotateSpeed={25} translateZ={350} borderRadius={12} />
-        ) : (
-          <p className="text-center text-gray-500 font-mono py-12">No products yet</p>
-        )}
-        <div className="text-center mt-16">
-          <Link to="/products" className="inline-block px-8 py-4 border border-white text-white font-mono uppercase tracking-wider hover:bg-white hover:text-black transition-all duration-300">Shop All</Link>
-        </div>
+      {products.length > 0 ? (
+  <Carousel3D products={products.slice(0, 8)} imageWidth={200} imageHeight={280} rotateSpeed={25} translateZ={350} borderRadius={12} />
+) : (
+  <p className="text-center text-gray-500 font-mono py-12">No products yet</p>
+)}
+<div className="text-center mt-16">
+  <Link to="/products" className="inline-block px-8 py-4 border border-white text-white font-mono uppercase tracking-wider hover:bg-white hover:text-black transition-all duration-300">Shop All</Link>
+</div>
       </section>
       
 

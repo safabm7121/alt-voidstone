@@ -273,7 +273,7 @@ const EthosSection = () => {
 
           <div className="mb-12">
             <h3 ref={mobilePhilosophyTitleRef} className="text-xs font-mono text-gray-500 uppercase tracking-[0.3em] mb-4">Philosophy</h3>
-            <p ref={mobilePhilosophyTextRef} className="text-gray-400 leading-relaxed text-sm font-light">We reject the transient nature of fast fashion in favor of slow, deliberate creation. Our pieces are handcrafted for those who view fashion as wearable art—bold, layered, and unapologetically unique.</p>
+            <p ref={mobilePhilosophyTextRef} className="text-gray-400 leading-relaxed text-sm font-light">We reject the transient nature of fast fashion in favor of slow, deliberate creation. Our pieces are handcrafted for those who view fashion as wearable art,bold, layered, and unapologetically unique.</p>
           </div>
 
           <div>
