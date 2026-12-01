@@ -14,16 +14,19 @@ export default function Carousel3D({
   height = 500,
 }) {
   const navigate = useNavigate();
-  const validProducts = products.filter((p) => p && p._id);
-  const totalItems = Math.max(validProducts.length, 6);
+
+  // Keep only valid products
+  const validProducts = (products || []).filter((p) => p && p._id);
+
+  // Nothing to show → render nothing (Home.jsx already handles the "No products yet" message)
+  if (validProducts.length === 0) return null;
+
+  // Show exactly what was passed (no minimum, no duplication)
+  const displayProducts = validProducts;
+  const totalItems = displayProducts.length;
   const spreadAngle = 360 / totalItems;
 
-  const displayProducts = validProducts.length < 6
-    ? [...Array(6)].map((_, i) => validProducts[i % validProducts.length])
-    : validProducts;
-
   const handleCardClick = (productId) => {
-    // Kill all GSAP animations and ScrollTriggers before navigating
     ScrollTrigger.getAll().forEach(trigger => {
       if (trigger && typeof trigger.kill === 'function') trigger.kill();
     });
