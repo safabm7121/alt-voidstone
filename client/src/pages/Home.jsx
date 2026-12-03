@@ -55,6 +55,7 @@ const Home = () => {
   const [hasInteracted, setHasInteracted] = useState(() => sessionStorage.getItem('heroInteracted') === 'true');
   const [introDone, setIntroDone] = useState(false);
   const [scrambleReady, setScrambleReady] = useState(false);
+  const [pageReady, setPageReady] = useState(false); // ← ADDED
   const videoRef = useRef(null);
   const introRef = useRef(null);
   const introRedRef = useRef(null);
@@ -69,6 +70,7 @@ const Home = () => {
   useEffect(() => {
     fetchHero();
     api.get('/products').then(res => setProducts(res.data.products)).catch(() => {});
+    document.fonts.ready.then(() => setPageReady(true)); // ← ADDED
   }, []);
 
   useEffect(() => {
@@ -85,6 +87,7 @@ const Home = () => {
 
   // Intro animation with proper cleanup
   useEffect(() => {
+    if (!pageReady) return;                              // ← ADDED
     if (!introRef.current || !introRedRef.current) return;
     const introTL = gsap.timeline({ onComplete: () => setIntroDone(true) });
     introTimelineRef.current = introTL;
@@ -92,11 +95,11 @@ const Home = () => {
     fonts.forEach(font => introTL.to(introRef.current, 0.1, { fontFamily: font }));
     introTL.to(introRef.current, 1, { scaleY: 0, ease: "expo.inOut" });
     introTL.to(introRedRef.current, 1, { scaleY: 2, ease: "expo.inOut" }, "-=1.25");
-    
+
     return () => {
       if (introTimelineRef.current) introTimelineRef.current.kill();
     };
-  }, []);
+  }, [pageReady]);                                       // ← CHANGED from []
 
   // Text reveal animation with null safety
   useEffect(() => {
@@ -121,11 +124,11 @@ const Home = () => {
     const letters = solidH1.querySelectorAll('.letter');
     const strokeLetters = strokeDiv.querySelectorAll('.letter');
     if (!letters.length || !strokeLetters.length) return;
-    
+
     gsap.set([letters, strokeLetters], { y: "120%", scale: -0.5 });
 
     const mobile = isMobile();
-    const tl = gsap.timeline({ 
+    const tl = gsap.timeline({
       delay: 0.3,
       onComplete: () => {
         if (!mobile && voidstoneAnimRef.current && voidstoneScrambleRef.current) {
@@ -139,7 +142,7 @@ const Home = () => {
     textTimelineRef.current = tl;
     tl.to(letters, { duration: 1.5, y: "10%", scale: 1, ease: "expo.inOut", stagger: 0.025 });
     tl.to(strokeLetters, { duration: 1.5, y: "10%", scale: 1, ease: "expo.inOut", stagger: 0.025 }, "-=1.5");
-    
+
     return () => {
       if (textTimelineRef.current) textTimelineRef.current.kill();
     };
@@ -181,17 +184,18 @@ const Home = () => {
       if (newMuted) { setVolume(0); } else { setVolume(50); videoRef.current.volume = 0.5; }
     }
   };
-// Cleanup ScrollTriggers when leaving Home page
-useEffect(() => {
-  return () => {
-    // Kill all ScrollTriggers when navigating away from Home
-    ScrollTrigger.getAll().forEach(trigger => {
-      if (trigger && typeof trigger.kill === 'function') {
-        trigger.kill();
-      }
-    });
-  };
-}, []);
+
+  // Cleanup ScrollTriggers when leaving Home page
+  useEffect(() => {
+    return () => {
+      ScrollTrigger.getAll().forEach(trigger => {
+        if (trigger && typeof trigger.kill === 'function') {
+          trigger.kill();
+        }
+      });
+    };
+  }, []);
+
   return (
     <>
       {/* No blur ribbons – just a subtle background */}
@@ -200,7 +204,7 @@ useEffect(() => {
       </div>
 
       {/* Subtle noise texture – opacity only, no blur */}
-      <div className="fixed inset-0 z-[1001] pointer-events-none opacity-[0.035]" 
+      <div className="fixed inset-0 z-[1001] pointer-events-none opacity-[0.035]"
         style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 200 200\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.8\' numOctaves=\'4\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23n)\' opacity=\'1\'/%3E%3C/svg%3E")' }}
       />
 
@@ -226,7 +230,7 @@ useEffect(() => {
           )
         ) : null}
         <div className="absolute inset-0 bg-black/50" />
-        
+
         {introDone && (
           <div className="relative z-20 text-center text-white px-4 w-full">
             <div className="inline-flex items-baseline justify-center">
@@ -281,7 +285,7 @@ useEffect(() => {
 
       {products.length > 0 && (
         <section className="relative py-32 z-10 border-t border-gray-800">
-        
+
             <div className="max-w-7xl mx-auto px-4 py-12">
               <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} className="text-center mb-12">
                 <h2 className="text-4xl md:text-5xl font-black uppercase tracking-tighter mb-4 text-white">Latest Pieces</h2>
@@ -292,7 +296,7 @@ useEffect(() => {
                 <Link to="/products" className="inline-block px-8 py-4 border border-[#ff6b35] text-[#ff6b35] font-mono uppercase tracking-wider hover:bg-[#ff6b35] hover:text-black transition-all duration-300">View All Products</Link>
               </div>
             </div>
-         
+
         </section>
       )}
 
@@ -310,7 +314,6 @@ useEffect(() => {
   <Link to="/products" className="inline-block px-8 py-4 border border-white text-white font-mono uppercase tracking-wider hover:bg-white hover:text-black transition-all duration-300">Shop All</Link>
 </div>
       </section>
-      
 
 <NewsletterSignup />
 
