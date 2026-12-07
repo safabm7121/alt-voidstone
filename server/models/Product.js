@@ -8,7 +8,6 @@ const productSchema = new mongoose.Schema({
   designer: { type: String, default: 'Voidstone Studio' },
   stock_quantity: { type: Number, default: 0 },
   images: [String],
-  cutoutImage: { type: String, default: '' },
   tags: [String],
   is_active: { type: Boolean, default: true },
   created_by: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },

@@ -17,7 +17,7 @@ const CreateProduct = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const editId = searchParams.get('id');
+  const editId = searchParams.get('id');        
   const isEditMode = Boolean(editId);
 
   const [loading, setLoading] = useState(false);
@@ -30,10 +30,10 @@ const CreateProduct = () => {
   const [mainCategory, setMainCategory] = useState('Men');
   const [subCategory, setSubCategory] = useState('');
   const [form, setForm] = useState({
-    name: '', description: '', price: '', designer: 'Voidstone Studio',
-    stock_quantity: '0', cutoutImage: ''
+    name: '', description: '', price: '', designer: 'Voidstone Studio', stock_quantity: '0'
   });
 
+  // ✅ Load existing product when editing
   useEffect(() => {
     if (!editId) return;
     setFetching(true);
@@ -45,8 +45,7 @@ const CreateProduct = () => {
           description: p.description || '',
           price: p.price?.toString() || '',
           designer: p.designer || 'Voidstone Studio',
-          stock_quantity: p.stock_quantity?.toString() || '0',
-          cutoutImage: p.cutoutImage || ''
+          stock_quantity: p.stock_quantity?.toString() || '0'
         });
         setImages(p.images || []);
         setTags(p.tags || []);
@@ -93,8 +92,15 @@ const CreateProduct = () => {
 
   const removeImage = (index) => setImages(prev => prev.filter((_, i) => i !== index));
 
+  // ✅ Reorder: move image from one position to another
   const moveImage = (fromIndex, toIndex) => {
-    if (isNaN(toIndex) || toIndex < 0 || toIndex >= images.length || toIndex === fromIndex) return;
+    if (
+      isNaN(toIndex) ||
+      toIndex < 0 ||
+      toIndex >= images.length ||
+      toIndex === fromIndex
+    ) return;
+
     setImages(prev => {
       const next = [...prev];
       const [moved] = next.splice(fromIndex, 1);
@@ -143,10 +149,10 @@ const CreateProduct = () => {
 
     try {
       if (isEditMode) {
-        await api.put(`/products/${editId}`, payload);
+        await api.put(`/products/${editId}`, payload);   
         toast.success('Product updated!');
       } else {
-        await api.post('/products', payload);
+        await api.post('/products', payload);          
         toast.success('Product created!');
       }
       navigate('/products');
@@ -261,6 +267,7 @@ const CreateProduct = () => {
                 </div>
               </div>
 
+              {/* ✅ Image preview with numbered reorder */}
               {images.length > 0 && (
                 <div className="mt-4">
                   <p className="text-xs font-mono text-gray-500 mb-2">
@@ -270,6 +277,8 @@ const CreateProduct = () => {
                     {images.map((img, i) => (
                       <div key={i} className="relative group border border-gray-800">
                         <img src={img} alt="" className="w-full h-24 object-cover" />
+
+                        {/* Position number input */}
                         <input
                           type="number"
                           min={1}
@@ -279,11 +288,13 @@ const CreateProduct = () => {
                           className="absolute bottom-1 left-1 w-10 h-7 text-center text-xs font-mono bg-black/80 border border-gray-700 text-white focus:border-[#ff6b35] focus:outline-none rounded"
                           title="Position (1 = cover image)"
                         />
+
                         {i === 0 && (
                           <span className="absolute top-1 left-1 text-[10px] font-mono bg-[#ff6b35] text-black px-1 rounded">
                             COVER
                           </span>
                         )}
+
                         <button type="button" onClick={() => removeImage(i)}
                           className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition">
                           <FiTrash2 size={14} />
@@ -292,25 +303,6 @@ const CreateProduct = () => {
                     ))}
                   </div>
                 </div>
-              )}
-            </div>
-
-            <div>
-              <label className="block text-xs font-mono text-gray-500 uppercase tracking-wider mb-2">
-                Cut-out Image (for Outfit Reels)
-              </label>
-              <input
-                placeholder="https://... transparent PNG URL"
-                value={form.cutoutImage}
-                onChange={e => setForm({ ...form, cutoutImage: e.target.value })}
-                className="w-full p-3 bg-[#111] border border-gray-800 text-white placeholder-gray-500 focus:border-[#ff6b35] focus:outline-none transition font-mono"
-              />
-              <p className="text-xs text-gray-600 font-mono mt-1">
-                Transparent PNG. Only products with this set appear in the reels.
-              </p>
-              {form.cutoutImage && (
-                <img src={form.cutoutImage} alt="cutout preview"
-                  className="mt-2 h-24 object-contain bg-[#111] border border-gray-800 p-2" />
               )}
             </div>
 
