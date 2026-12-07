@@ -1,4 +1,3 @@
-// src/pages/Products.jsx
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -8,6 +7,8 @@ import { formatDT } from '../utils/format';
 import MasonryGrid from '../components/products/MasonryGrid';
 import { FiSearch, FiSliders, FiX, FiGrid, FiLayers } from 'react-icons/fi';
 import Navbar from '../components/layout/Navbar';
+import OutfitReels from '../components/OutfitReels';
+
 const Products = () => {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
@@ -35,13 +36,11 @@ const Products = () => {
     });
   }, []);
 
-  // Listen to URL parameter changes
   useEffect(() => {
     const category = searchParams.get('category');
-    console.log('Category from URL:', category); // Debug log
     if (category && mainCategories.includes(category)) {
       setMainCategory(category);
-      setSubCategory(''); // Reset subcategory when main category changes
+      setSubCategory('');
     } else if (!category) {
       setMainCategory('All');
     }
@@ -95,9 +94,12 @@ const Products = () => {
   };
 
   return (
-
     <div className="min-h-screen bg-[#0a0a0a] text-white">
       <Navbar />
+
+      {/* Outfit reels */}
+      <OutfitReels />
+
       <div className="max-w-7xl mx-auto px-4 py-12">
         <motion.h1
           initial={{ opacity: 0, y: -20 }}

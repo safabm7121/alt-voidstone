@@ -8,5 +8,6 @@ export const productSchema = Joi.object({
   designer: Joi.string(),
   stock_quantity: Joi.number().integer().min(0).default(0),
   images: Joi.array().items(Joi.string()).default([]),
+  cutoutImage: Joi.string().allow(''),
   tags: Joi.array().items(Joi.string()).default([])
 });
