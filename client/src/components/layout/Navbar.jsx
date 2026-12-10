@@ -6,7 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { motion } from 'framer-motion';
 import StaggeredMenu from '../ui/StaggeredMenu';
-import LanguageSwitcher from '../common/LanguageSwitcher';
+
 import { FiHeart } from 'react-icons/fi';
 
 const CartIcon = () => (
@@ -70,7 +70,7 @@ const handleNav = (link) => {
             </Link>
             
             <div className="flex items-center space-x-2">
-              <LanguageSwitcher />
+             
               
               <Link to="/wishlist" className="relative text-gray-400 hover:text-[#ff6b35] transition-colors">
                 <FiHeart className="w-5 h-5" />
