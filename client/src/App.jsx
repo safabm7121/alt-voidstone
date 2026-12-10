@@ -24,6 +24,7 @@ import './index.css';
 import Wishlist from './pages/Wishlist';
 import AdminNewsletter from './pages/AdminNewsletter';
 import ScrollToTop from './components/common/ScrollToTop';
+import ReturnPolicy from './pages/ReturnPolicy';
 gsap.registerPlugin(ScrollTrigger);
 
 const ScrollTriggerCleanup = () => {
