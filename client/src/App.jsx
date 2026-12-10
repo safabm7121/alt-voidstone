@@ -82,6 +82,7 @@ function App() {
             <Route path="/admin/create-product" element={<CreateProduct />} />
             <Route path="/admin/hero" element={<AdminHero />} />
             <Route path="/admin/newsletter" element={<AdminNewsletter />} />
+            <Route path="/return-policy" element={<ReturnPolicy />} />
           </Routes>
         </CartProvider>
       </AuthProvider>
